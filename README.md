@@ -1,5 +1,7 @@
 ![SPAi 4 icon](img/icon.png)
 
+**日本語** | [English](README.en.md)
+
 # SPAi 4
 
 macOS用デスクトップアプリ

@@ -4,11 +4,15 @@ import WebKit
 /// アプリにバンドルしたヘルプブック（SPAi 4 Help.help）の index.html を WKWebView で表示する。
 /// 表示言語はロケールに応じて ja / en を切り替える。FILL Id の HelpWindowController を流用し、
 /// AFVer Desktop と同じブラウザ風の「戻る/進む」ツールバーを備える。
-final class HelpWindowController: NSObject, NSToolbarDelegate, WKNavigationDelegate {
+final class HelpWindowController: NSObject, NSWindowDelegate, NSToolbarDelegate, WKNavigationDelegate {
 
     private var window: NSWindow?
     private var webView: WKWebView?
-    private let navSegment = NSSegmentedControl()
+    /// ウインドウごとに作る。使い回すと、閉じた古いウインドウのツールバーから抜き取ることになり、
+    /// そのツールバーが次に並べ直すときに例外で落ちる
+    private var navSegment = NSSegmentedControl()
+    /// 閉じていないか。`isVisible` は、しまっているときとアプリを隠しているときも false になるので使わない
+    private var isOpen = false
     private var canGoBackObs: NSKeyValueObservation?
     private var canGoForwardObs: NSKeyValueObservation?
 
@@ -17,8 +21,9 @@ final class HelpWindowController: NSObject, NSToolbarDelegate, WKNavigationDeleg
     private static let toolbarExtraHeight: CGFloat = 38
 
     func show() {
-        // すでに表示中なら前面に出すだけ
-        if let existing = window, existing.isVisible {
+        // すでに開いていれば前面に出すだけ（しまってあれば戻す）
+        if let existing = window, isOpen {
+            if existing.isMiniaturized { existing.deminiaturize(nil) }
             existing.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
             return
@@ -35,6 +40,7 @@ final class HelpWindowController: NSObject, NSToolbarDelegate, WKNavigationDeleg
         win.title = String(localized: "SPAi 4 Help")
         win.minSize = NSSize(width: 400, height: 300 + Self.toolbarExtraHeight)
         win.isReleasedWhenClosed = false
+        win.delegate = self
 
         let webView = makeWebView()
         self.webView = webView
@@ -47,13 +53,17 @@ final class HelpWindowController: NSObject, NSToolbarDelegate, WKNavigationDeleg
         positionTopLeft(win)
 
         window = win
+        isOpen = true
         NSApp.activate(ignoringOtherApps: true)
         win.makeKeyAndOrderFront(nil)
     }
 
+    func windowWillClose(_ notification: Notification) { isOpen = false }
+
     // MARK: - Toolbar（戻る/進む）
 
     private func installToolbar(on window: NSWindow) {
+        navSegment = NSSegmentedControl()
         navSegment.segmentStyle = .separated
         navSegment.trackingMode = .momentary
         navSegment.segmentCount = 2

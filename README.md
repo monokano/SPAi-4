@@ -8,7 +8,7 @@ macOS用デスクトップアプリ
 
 ## ダウンロード
 
-[SPAi-402.zip](https://github.com/monokano/SPAi-4/releases/download/4.0.2/SPAi-402.zip)
+[SPAi-403.zip](https://github.com/monokano/SPAi-4/releases/download/4.0.3/SPAi-403.zip)
 <br>[更新内容](https://github.com/monokano/SPAi-4/releases)
 
 ## 用途

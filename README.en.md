@@ -8,7 +8,7 @@ A desktop app for macOS
 
 ## Download
 
-[SPAi-402.zip](https://github.com/monokano/SPAi-4/releases/download/4.0.2/SPAi-402.zip)
+[SPAi-403.zip](https://github.com/monokano/SPAi-4/releases/download/4.0.3/SPAi-403.zip)
 <br>[Release notes](https://github.com/monokano/SPAi-4/releases)
 
 ## What it does
